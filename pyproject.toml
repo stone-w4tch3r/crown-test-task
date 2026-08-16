@@ -1,0 +1,53 @@
+[project]
+name = "zakupki-summary"
+version = "0.1.0"
+description = "Выжимка из PDF-контракта госзакупок через LLM API"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "pydantic-settings>=2.7",
+    "pypdf>=5.1",
+    "openai>=1.58",
+    "python-multipart>=0.0.20",
+]
+
+[dependency-groups]
+dev = [
+    "reportlab>=4.2",
+    "ruff>=0.9",
+    "basedpyright>=1.28",
+    "pytest>=8.3",
+]
+
+# Приложение без упаковки в пакет: uv синхронизирует только зависимости.
+[tool.uv]
+package = false
+
+[tool.basedpyright]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+reportAny = "error"
+reportUnusedCallResult = "none"
+reportUnnecessaryIsInstance = "none"
+reportUnusedFunction = "none"  # FastAPI-роуты регистрируются декораторами, direct-call нет
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["E", "F", "I", "N", "UP", "S", "B", "A", "C4", "RUF"]
+# RUF001/RUF002/RUF003 — ложные срабатывания на русских строках (домен госзакупок).
+# ISC001..ISC004 — намеренный перенос длинных русских строк в коллекциях фикстур.
+ignore = ["RUF001", "RUF002", "RUF003", "ISC001", "ISC002", "ISC003", "ISC004"]
+
+[tool.ruff.lint.per-file-ignores]
+# assert — штатный инструмент проверок в тестах
+"tests/**" = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
